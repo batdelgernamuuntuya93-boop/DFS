@@ -2,9 +2,10 @@
 #include "DS.h"
 
 /* DFS туслах функц */
-static void dfs(Graph *g, int v, int *cc, int component)
+static int dfs(Graph *g, int v, int *cc, int component)
 {
     cc[v] = component;
+    int size = 1;
 
     Elm *cur = g->adj[v].head;
 
@@ -12,11 +13,13 @@ static void dfs(Graph *g, int v, int *cc, int component)
         int u = cur->x;
 
         if (cc[u] == 0) {
-            dfs(g, u, cc, component);
+            size += dfs(g, u, cc, component);
         }
 
         cur = cur->next;
     }
+
+    return size;
 }
 
 /* Графыг эхлүүлэх */
@@ -46,7 +49,7 @@ void gr_connected_components(Graph *g, int *cc)
     for (int i = 1; i <= g->n; i++) {
         if (cc[i] == 0) {
             cc[0]++;
-            dfs(g, i, cc, cc[0]);
+            cc[cc[0]] = dfs(g, i, cc, cc[0]);
         }
     }
 }

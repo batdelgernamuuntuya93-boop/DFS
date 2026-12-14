@@ -16,7 +16,7 @@ static void insertion_sort(int a[], int lo, int hi)
         int key = a[i];
         int j = i - 1;
 
-        while (j >= lo && a[j] > key) {
+        while (j >= lo && a[j] < key) {
             a[j + 1] = a[j];
             j--;
         }
@@ -68,10 +68,10 @@ static void _single_pivot_qsort(int a[], int lo, int hi)
     int j = hi;
 
     while (i <= j) {
-        while (i <= hi && a[i] < pivot)
+        while (i <= hi && a[i] > pivot)
             i++;
 
-        while (j > lo && a[j] > pivot)
+        while (j > lo && a[j] < pivot)
             j--;
 
         if (i >= j)
