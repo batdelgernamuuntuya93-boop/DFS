@@ -1,12 +1,29 @@
 
 #include "DS.h"
 
-/*
-  Графыг эхлүүлэх функц.
-*/
+/* DFS туслах функц */
+static void dfs(Graph *g, int v, int *cc, int component)
+{
+    cc[v] = component;
+
+    Elm *cur = g->adj[v].head;
+
+    while (cur != NULL) {
+        int u = cur->x;
+
+        if (cc[u] == 0) {
+            dfs(g, u, cc, component);
+        }
+
+        cur = cur->next;
+    }
+}
+
+/* Графыг эхлүүлэх */
 void gr_init_graph(Graph *g, int n)
 {
     int i;
+
     g->adj = (List *) malloc(sizeof(List) * (n + 1));
     g->n = n;
     g->m = 0;
@@ -17,20 +34,28 @@ void gr_init_graph(Graph *g, int n)
     }
 }
 
-/*
-  Гүний хайлтаар холбоост бүрдлүүдийг олох функц.
-*/
+/* Холбоост бүрдлүүдийг олох */
 void gr_connected_components(Graph *g, int *cc)
 {
     cc[0] = 0;
 
-    /* Энд функцийг хэрэгжүүл */
+    for (int i = 1; i <= g->n; i++) {
+        cc[i] = 0;
+    }
+
+    for (int i = 1; i <= g->n; i++) {
+        if (cc[i] == 0) {
+            cc[0]++;
+            dfs(g, i, cc, cc[0]);
+        }
+    }
 }
 
-/*
-  Чиглэлгүй графт ирмэг нэмэх функц.
-*/
+/* Чиглэлгүй графт ирмэг нэмэх */
 void gr_add_edge(Graph *g, int x, int y)
 {
-    /* Энд функцийг хэрэгжүүл */
+    l_push_back(&g->adj[x], y);
+    l_push_back(&g->adj[y], x);
+
+    g->m++;
 }
