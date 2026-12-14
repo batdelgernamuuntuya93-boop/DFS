@@ -1,36 +1,39 @@
-#include "my_qsort.h"
 
-/*
-  quicksort эрэмбэлэх аргын цааш хуваагдах ёсгүй хэмжээ
-*/
+#include "my_qsort.h"
+#include <stdlib.h>
+#include <time.h>
+
 #ifndef CUTOFF
 #define CUTOFF 10
 #endif
 
-static int init_seed = 0;  // Random seed 1 удаа эхлүүлнэ
+static int init_seed = 0;
 
-/*
-  Оруулан эрэмбэлэх функц.
-  [lo, hi] завсрах тоонуудыг оруулан эрэмбэлэх аргаар эрэмбэлнэ.
-*/
+/* Insertion sort */
 static void insertion_sort(int a[], int lo, int hi)
 {
-        /* Оруулан эрэмбэлэх аргыг хэрэгжүүл */
+    for (int i = lo + 1; i <= hi; i++) {
+        int key = a[i];
+        int j = i - 1;
+
+        while (j >= lo && a[j] > key) {
+            a[j + 1] = a[j];
+            j--;
+        }
+
+        a[j + 1] = key;
+    }
 }
 
-/*
-  Хоёр утгыг хооронд солих функц
-*/
+/* Swap */
 static void swap(int *a, int *b)
 {
-        int tmp = *a;
-        *a = *b;
-        *b = tmp;
+    int tmp = *a;
+    *a = *b;
+    *b = tmp;
 }
 
-/*
-  [lo, hi] завсрыг санамсаргүйгээр холих функц.
-*/
+/* Random shuffle */
 static void random_shuffle(int a[], int lo, int hi)
 {
     if (lo >= hi)
@@ -49,41 +52,116 @@ static void random_shuffle(int a[], int lo, int hi)
     }
 }
 
-/*
-  1-pivot хурдан эрэмбэлэх функц.
-*/
+/* Single-pivot quicksort */
 static void _single_pivot_qsort(int a[], int lo, int hi)
 {
-        /* Энд quicksort хэрэгжүүл */
+    if (lo >= hi)
+        return;
+
+    if (hi - lo + 1 <= CUTOFF) {
+        insertion_sort(a, lo, hi);
+        return;
+    }
+
+    int pivot = a[lo];
+    int i = lo + 1;
+    int j = hi;
+
+    while (i <= j) {
+        while (i <= hi && a[i] < pivot)
+            i++;
+
+        while (j > lo && a[j] > pivot)
+            j--;
+
+        if (i >= j)
+            break;
+
+        swap(&a[i], &a[j]);
+        i++;
+        j--;
+    }
+
+    swap(&a[lo], &a[j]);
+
+    _single_pivot_qsort(a, lo, j - 1);
+    _single_pivot_qsort(a, j + 1, hi);
 }
 
-/*
-  wrapper function for _single_pivot_qsort
-  _single_pivot_qsort-ыг дуудахад ашиглах функц
- */
+/* Single-pivot wrapper */
 void single_pivot_qsort(int a[], int lo, int hi)
 {
-        random_shuffle(a, lo, hi);
-        _single_pivot_qsort(a, lo, hi);
+    random_shuffle(a, lo, hi);
+    _single_pivot_qsort(a, lo, hi);
 }
 
-/*
-  Dual-pivot хурдан эрэмбэлэх функц
-*/
+/* Dual-pivot quicksort */
 static void _dual_pivot_qsort(int a[], int lo, int hi)
 {
-        /*
-          Энд dual-pivot quicksort хэрэгжүүл
-        */
-	
+    if (lo >= hi)
+        return;
+
+    if (hi - lo + 1 <= CUTOFF) {
+        insertion_sort(a, lo, hi);
+        return;
+    }
+
+    if (a[lo] > a[hi])
+        swap(&a[lo], &a[hi]);
+
+    int p = a[lo];
+    int q = a[hi];
+
+    int lt = lo + 1;
+    int gt = hi - 1;
+    int i = lo + 1;
+
+    while (i <= gt) {
+        if (a[i] < p) {
+            swap(&a[i], &a[lt]);
+            lt++;
+            i++;
+        }
+        else if (a[i] > q) {
+            while (a[gt] > q && i < gt)
+                gt--;
+
+            swap(&a[i], &a[gt]);
+            gt--;
+
+            if (a[i] < p) {
+                swap(&a[i], &a[lt]);
+                lt++;
+            }
+
+            i++;
+        }
+        else {
+            i++;
+        }
+    }
+
+    lt--;
+    gt++;
+
+    swap(&a[lo], &a[lt]);
+    swap(&a[hi], &a[gt]);
+
+    if (p == q) {
+        _single_pivot_qsort(a, lo, hi);
+        return;
+    }
+
+    _dual_pivot_qsort(a, lo, lt - 1);
+    _dual_pivot_qsort(a, lt + 1, gt - 1);
+    _dual_pivot_qsort(a, gt + 1, hi);
 }
-/*
-  wrapper function for _dual_pivot_qsort
-  _dual_pivot_qsort-ыг дуудахад ашиглах функц
-*/
+
+/* Dual-pivot wrapper */
 void dual_pivot_qsort(int a[], int lo, int hi)
 {
-        random_shuffle(a, lo, hi);
-        _dual_pivot_qsort(a, lo, hi);
+    random_shuffle(a, lo, hi);
+    _dual_pivot_qsort(a, lo, hi);
 }
+
 
