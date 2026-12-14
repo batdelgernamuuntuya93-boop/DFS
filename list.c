@@ -1,69 +1,173 @@
+
 #include "DS.h"
 
-/* p-ийн зааж буй List-д x утгыг төгсгөлд хийнэ */
+/* Төгсгөлд нэмэх */
 void l_push_back(List *p, int x)
 {
-	/* Энд оруулах үйлдлийг хийнэ үү */
+    Elm *new = malloc(sizeof(Elm));
+
+    new->x = x;
+    new->next = NULL;
+
+    if (p->head == NULL) {
+        p->head = new;
+        p->tail = new;
+    }
+    else {
+        p->tail->next = new;
+        p->tail = new;
+    }
+
+    p->len++;
 }
 
-/* p-ийн зааж буй List-д x утгыг эхэнд хийнэ
-   Бүх элементүүд нэг нэг байрлал хойшилно.
- */
+/* Эхэнд нэмэх */
 void l_push_front(List *p, int x)
 {
-	/* Энд оруулах үйлдлийг хийнэ үү */
+    Elm *new = malloc(sizeof(Elm));
+
+    new->x = x;
+    new->next = p->head;
+
+    p->head = new;
+
+    if (p->tail == NULL) {
+        p->tail = new;
+    }
+
+    p->len++;
 }
 
-/*
-  p-ийн зааж буй List-д x утгыг pos байрлалд хийнэ
-  pos болон түүнээс хойшхи элементүүд нэг байрлал ухарна.
-  Тухайн байрлал List-ийн сүүлийн индексээс их бол төгсгөлд орно.
- */
+/* pos байрлалд нэмэх */
 void l_insert(List *p, int x, int pos)
 {
-	/* Энд оруулах үйлдлийг хийнэ үү */
+    if (pos <= 0) {
+        l_push_front(p, x);
+        return;
+    }
+
+    if (pos >= p->len) {
+        l_push_back(p, x);
+        return;
+    }
+
+    Elm *new = malloc(sizeof(Elm));
+    new->x = x;
+
+    Elm *cur = p->head;
+
+    for (int i = 0; i < pos - 1; i++) {
+        cur = cur->next;
+    }
+
+    new->next = cur->next;
+    cur->next = new;
+
+    p->len++;
 }
 
-
-/*
-  p-ийн зааж буй List-н эхлэлээс гаргана.
-  List-ийн бүх элементүүд нэг нэг байрлал урагшилна
- */
+/* Эхнээс устгах */
 void l_pop_front(List *p)
 {
-	/* Энд гаргах үйлдлийг хийнэ үү */
+    if (p->head == NULL)
+        return;
+
+    Elm *temp = p->head;
+
+    p->head = p->head->next;
+
+    free(temp);
+
+    p->len--;
+
+    if (p->head == NULL) {
+        p->tail = NULL;
+    }
 }
 
-/* p-ийн зааж буй List-н төгсгөлөөс гаргана */
+/* Төгсгөлөөс устгах */
 void l_pop_back(List *p)
 {
-	/* Энд гаргах үйлдлийг хийнэ үү */
+    if (p->head == NULL)
+        return;
+
+    if (p->head == p->tail) {
+        free(p->head);
+
+        p->head = NULL;
+        p->tail = NULL;
+        p->len = 0;
+
+        return;
+    }
+
+    Elm *cur = p->head;
+
+    while (cur->next != p->tail) {
+        cur = cur->next;
+    }
+
+    free(p->tail);
+
+    p->tail = cur;
+    p->tail->next = NULL;
+
+    p->len--;
 }
 
-/* p-ийн зааж буй List-н pos байрлалаас гаргана.
-   pos болон түүнээс хойшхи элементүүд нэг байрлал урагшилна.
-   pos байрлалаас гарах боломжгүй бол юу ч хийхгүй.
- */
+/* pos байрлалаас устгах */
 void l_erase(List *p, int pos)
 {
-	/* Энд гаргах үйлдлийг хийнэ үү */
+    if (pos < 0 || pos >= p->len)
+        return;
+
+    if (pos == 0) {
+        l_pop_front(p);
+        return;
+    }
+
+    Elm *cur = p->head;
+
+    for (int i = 0; i < pos - 1; i++) {
+        cur = cur->next;
+    }
+
+    Elm *temp = cur->next;
+
+    cur->next = temp->next;
+
+    if (temp == p->tail) {
+        p->tail = cur;
+    }
+
+    free(temp);
+
+    p->len--;
 }
 
-/*
-  p-ийн зааж буй List-н утгуудыг хэвлэнэ.
-  Хамгийн эхний элементээс эхлэн дарааллаар, нэг мөрөнд
-  нэг л элемент хэвлэнэ.
- */
+/* Хэвлэх */
 void l_print(List *p)
 {
-        /* Энд хэвлэх үйлдлийг хийнэ үү */
+    Elm *cur = p->head;
+
+    while (cur != NULL) {
+        printf("%d\n", cur->x);
+        cur = cur->next;
+    }
 }
 
-/*
-  p-ийн зааж буй List-с x тоог хайн олдсон хаягийг буцаана.
-  Олдохгүй бол NULL хаяг буцаана.
- */
+/* Хайх */
 Elm *l_search(List *p, int x)
 {
-	
+    Elm *cur = p->head;
+
+    while (cur != NULL) {
+        if (cur->x == x) {
+            return cur;
+        }
+
+        cur = cur->next;
+    }
+
+    return NULL;
 }
